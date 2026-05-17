@@ -1,1 +1,3 @@
-ext cdvMinSdkVersion = 24
+ext {
+    cdvMinSdkVersion = 24
+}
