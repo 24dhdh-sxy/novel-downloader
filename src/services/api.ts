@@ -3,7 +3,7 @@
 
 // 从二进制文件提取的 API 端点
 const API_BASE = 'https://fanqienovel.com/api';
-const PAGE_BASE = 'https://fanqienovel.com/page';
+// const PAGE_BASE = 'https://fanqienovel.com/page'; // 预留
 const SIGN_BASE = 'https://p3-reading-sign.fqnovelpic.com';
 
 // 小说接口
