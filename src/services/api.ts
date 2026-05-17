@@ -1,18 +1,5 @@
-import axios from 'axios';
-
-// 番茄小说 API 配置
-const API_BASE = 'https://fanqienovel.com/api';
-
-// 创建 axios 实例
-const api = axios.create({
-  timeout: 15000,
-  headers: {
-    'Content-Type': 'application/json',
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    'Referer': 'https://fanqienovel.com/',
-    'Origin': 'https://fanqienovel.com',
-  },
-});
+// 番茄小说 API 服务
+// 由于番茄小说 API 有反爬虫和 CORS 限制，当前使用模拟数据
 
 // 小说接口
 export interface BookInfo {
@@ -42,15 +29,13 @@ export interface ChapterContent {
   content: string;
 }
 
-// 搜索小说 - 使用备用方案
-export async function searchNovel(keyword: string, page: number = 1): Promise<BookInfo[]> {
-  // 如果有关键词，返回过滤后的模拟数据
-  // 由于番茄小说的 API 有反爬虫和 CORS 限制，我们使用模拟数据
+// 搜索小说
+export async function searchNovel(keyword: string): Promise<BookInfo[]> {
   if (!keyword || keyword.trim() === '') {
     return [];
   }
   
-  const allBooks = getMockSearchResults('');
+  const allBooks = getMockSearchResults();
   const lowerKeyword = keyword.toLowerCase();
   
   // 搜索匹配的书籍
@@ -70,7 +55,7 @@ export async function searchNovel(keyword: string, page: number = 1): Promise<Bo
 
 // 获取书籍详情
 export async function getBookDetail(bookId: string): Promise<BookInfo | null> {
-  const allBooks = getMockSearchResults('');
+  const allBooks = getMockSearchResults();
   const book = allBooks.find(b => b.bookId === bookId);
   return book || null;
 }
@@ -106,8 +91,8 @@ export async function getChapterContent(bookId: string, chapterId: string): Prom
 }
 
 // 模拟搜索结果（演示数据）
-function getMockSearchResults(keyword: string): BookInfo[] {
-  const mockBooks: BookInfo[] = [
+function getMockSearchResults(): BookInfo[] {
+  return [
     {
       bookId: '7144363701826663944',
       bookName: '重生之都市仙尊',
@@ -205,17 +190,6 @@ function getMockSearchResults(keyword: string): BookInfo[] {
       status: '已完结',
     },
   ];
-  
-  if (keyword) {
-    const lowerKeyword = keyword.toLowerCase();
-    return mockBooks.filter(book => 
-      book.bookName.toLowerCase().includes(lowerKeyword) || 
-      book.author.toLowerCase().includes(lowerKeyword) ||
-      book.category.toLowerCase().includes(lowerKeyword)
-    );
-  }
-  
-  return mockBooks;
 }
 
 // 模拟章节列表
