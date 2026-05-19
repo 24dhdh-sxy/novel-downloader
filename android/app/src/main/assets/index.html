@@ -1905,6 +1905,9 @@ function renderJobs(jobs) {
       + '</div>'
       + '<div class="job-actions">'
       + (isRunning ? '<button class="btn btn-sm btn-secondary" onclick="cancelJob(\'' + esc(jobId) + '\')">取消</button>' : '')
+      + (status === 'completed'
+        ? '<button class="btn btn-sm btn-primary" onclick="downloadCompletedJob(\'' + esc(jobId) + '\', \'' + esc(title) + '\')">保存文件</button>'
+        : '')
       + '<button class="btn btn-sm btn-danger" onclick="deleteJob(\'' + esc(jobId) + '\')">删除</button>'
       + '</div></div>';
   }).join('');
@@ -1927,6 +1930,52 @@ async function deleteJob(id) {
     refreshJobs();
   } catch (e) {
     toast(e.message, 'error');
+  }
+}
+
+// 已完成任务的下载文件保存功能
+async function downloadCompletedJob(jobId, title) {
+  try {
+    const data = await api('/api/jobs');
+    const jobs = Array.isArray(data) ? data : (data.data || data.jobs || []);
+    const job = jobs.find(j => (j.id || j.job_id) === jobId);
+    if (!job) { toast('任务数据未找到', 'error'); return; }
+
+    // 尝试多种可能的文件路径字段
+    const filePath = job.file_path || job.path || job.download_path || job.file || job.download_url || job.output || '';
+    const fileName = job.file_name || (title + '.txt');
+
+    // 如果有文件路径，尝试触发下载
+    if (filePath) {
+      // 方式1: 通过 /api/download/ 端点
+      const dlUrl = API_BASE + '/api/download/' + encodeURIComponent(filePath);
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = fileName;
+      a.target = '_blank';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast('文件下载已开始', 'success');
+    } else {
+      // 方式2: 无文件路径时尝试使用 book_id 下载
+      const bookId = job.book_id || '';
+      if (bookId) {
+        const dlUrl = API_BASE + '/api/download/' + encodeURIComponent(bookId);
+        const a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = fileName;
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        toast('文件下载已开始', 'success');
+      } else {
+        toast('无法确定文件位置，请检查下载目录', 'warning');
+      }
+    }
+  } catch (e) {
+    toast('保存文件失败: ' + e.message, 'error');
   }
 }
 
@@ -2013,12 +2062,79 @@ async function loadReaderLibrary() {
   }
 }
 
+// 获取已下载小说内容的统一方法
+async function fetchBookContent(bookId) {
+  // 策略1: 通过 /api/download/<book_id> 端点获取（标准二进制后端提供）
+  try {
+    const resp = await fetch(API_BASE + '/api/download/' + encodeURIComponent(bookId), {
+      headers: authToken ? { 'Authorization': 'Bearer ' + authToken } : {}
+    });
+    if (resp.ok) {
+      const text = await resp.text();
+      if (text && text.length > 10) return text;
+    }
+  } catch (_) {}
+
+  // 策略2: 从完成的job中找文件路径
+  try {
+    const jobsData = await api('/api/jobs');
+    const jobs = Array.isArray(jobsData) ? jobsData : (jobsData.data || jobsData.jobs || []);
+    const job = jobs.find(j => (j.book_id || j.id) === bookId && j.status === 'completed');
+    if (job) {
+      const filePath = job.file_path || job.path || job.download_url || '';
+      if (filePath) {
+        const resp = await fetch(API_BASE + '/api/download/' + encodeURIComponent(filePath), {
+          headers: authToken ? { 'Authorization': 'Bearer ' + authToken } : {}
+        });
+        if (resp.ok) {
+          const text = await resp.text();
+          if (text && text.length > 10) return text;
+        }
+      }
+    }
+  } catch (_) {}
+
+  // 策略3: 从 library 数据找文件路径
+  try {
+    const libData = await api('/api/library');
+    const books = Array.isArray(libData) ? libData : (libData.data || libData.books || []);
+    const book = books.find(b => (b.book_id || b.id) === bookId);
+    if (book) {
+      const filePath = book.file_path || book.path || book.download_path || book.file || book.download_url || '';
+      if (filePath) {
+        const resp = await fetch(API_BASE + '/api/download/' + encodeURIComponent(filePath), {
+          headers: authToken ? { 'Authorization': 'Bearer ' + authToken } : {}
+        });
+        if (resp.ok) {
+          const text = await resp.text();
+          if (text && text.length > 10) return text;
+        }
+      }
+    }
+  } catch (_) {}
+
+  // 策略4: 尝试用老版本的 /download/ 路径（兼容旧二进制版本）
+  try {
+    const resp = await fetch(API_BASE + '/download/' + encodeURIComponent(bookId + '.txt'), {
+      headers: authToken ? { 'Authorization': 'Bearer ' + authToken } : {}
+    });
+    if (resp.ok) {
+      const ct = resp.headers.get('content-type') || '';
+      if (!ct.includes('octet-stream') && !ct.includes('zip')) {
+        const text = await resp.text();
+        if (text && text.length > 10) return text;
+      }
+    }
+  } catch (_) {}
+
+  return null; // 所有策略都失败
+}
+
 async function openReaderBook(bookId, bookName) {
   currentReaderBookId = bookId;
   const overlay = document.getElementById('readerViewOverlay');
   const titleEl = document.getElementById('readerViewTitle');
   const contentEl = document.getElementById('readerViewText');
-  const viewContent = document.getElementById('readerViewContent');
 
   titleEl.textContent = bookName;
   contentEl.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
@@ -2029,59 +2145,11 @@ async function openReaderBook(bookId, bookName) {
   // Apply current settings
   applyReaderSettings();
 
-  try {
-    // Try to fetch the book content from the download endpoint
-    // The library API should give us file paths we can use
-    const libData = await api('/api/library');
-    const books = Array.isArray(libData) ? libData : (libData.data || libData.books || []);
-    const book = books.find(b => (b.book_id || b.id) === bookId);
-
-    // Try to find a downloadable file path
-    let filePath = '';
-    if (book) {
-      filePath = book.file_path || book.path || book.download_path || book.file || '';
-    }
-
-    if (!filePath) {
-      // Try common patterns
-      filePath = bookId + '.txt';
-    }
-
-    // Attempt to fetch content
-    const resp = await fetch(API_BASE + '/download/' + encodeURIComponent(filePath), {
-      headers: authToken ? { 'Authorization': 'Bearer ' + authToken } : {}
-    });
-
-    if (!resp.ok) {
-      // Try with zip
-      const resp2 = await fetch(API_BASE + '/download-zip/' + encodeURIComponent(filePath), {
-        headers: authToken ? { 'Authorization': 'Bearer ' + authToken } : {}
-      });
-      if (!resp2.ok) {
-        showReaderNotDownloaded(bookId, bookName);
-        return;
-      }
-      // Zip file - can't read directly
-      showReaderNotDownloaded(bookId, bookName);
-      return;
-    }
-
-    const contentType = resp.headers.get('content-type') || '';
-    if (contentType.includes('image') || contentType.includes('octet-stream') || contentType.includes('zip')) {
-      showReaderNotDownloaded(bookId, bookName);
-      return;
-    }
-
-    const text = await resp.text();
-    if (!text || text.length < 10) {
-      showReaderNotDownloaded(bookId, bookName);
-      return;
-    }
-
-    // Render the text content
+  // 多策略获取内容
+  const text = await fetchBookContent(bookId);
+  if (text) {
     renderReaderText(text);
-
-  } catch (e) {
+  } else {
     showReaderNotDownloaded(bookId, bookName);
   }
 }
