@@ -19,7 +19,8 @@ public class BinaryService extends Service {
     private static final String TAG = "BinaryService";
     private static final String CHANNEL_ID = "novel_downloader";
     private static final int NOTIFICATION_ID = 1;
-    private static final String WEB_URL = "http://127.0.0.1:8080";
+    // 二进制文件默认端口是 18423
+    public static final String WEB_URL = "http://127.0.0.1:18423";
     
     private Process binaryProcess;
     private PowerManager.WakeLock wakeLock;
@@ -34,7 +35,7 @@ public class BinaryService extends Service {
     
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        startForeground(NOTIFICATION_ID, buildNotification());
+        startForeground(NOTIFICATION_ID, buildNotification("正在启动服务..."));
         
         if (binaryProcess == null) {
             startBinary();
@@ -58,36 +59,71 @@ public class BinaryService extends Service {
     private void startBinary() {
         new Thread(() -> {
             try {
-                File binaryFile = new File(getFilesDir(), "tomato_downloader");
-                if (!binaryFile.exists()) {
-                    copyBinaryFromAssets(binaryFile);
-                }
-                
-                binaryFile.setExecutable(true, false);
-                
                 File workDir = new File(getFilesDir(), "novel_data");
                 workDir.mkdirs();
                 
+                // 1. 复制二进制文件
+                File binaryFile = new File(workDir, "fqjxzq");
+                if (!binaryFile.exists()) {
+                    copyBinaryFromAssets(binaryFile);
+                }
+                binaryFile.setExecutable(true, false);
+                binaryFile.setReadable(true, false);
+                
+                // 2. 创建默认 config.yml（如果不存在）
+                File configFile = new File(workDir, "config.yml");
+                if (!configFile.exists()) {
+                    createDefaultConfig(configFile);
+                }
+                
+                // 3. 创建下载输出目录
+                new File(workDir, "output").mkdirs();
+                new File(workDir, "downloads").mkdirs();
+                
+                // 4. 启动二进制文件
                 ProcessBuilder pb = new ProcessBuilder(binaryFile.getAbsolutePath());
                 pb.directory(workDir);
-                pb.environment().put("TOMATO_WEB_ADDR", "127.0.0.1:8080");
+                
+                // 设置环境变量
                 pb.environment().put("HOME", workDir.getAbsolutePath());
+                pb.environment().put("TOMATO_WEB_ADDR", "127.0.0.1:18423");
+                
+                // 清理可能干扰的环境变量
+                pb.environment().remove("http_proxy");
+                pb.environment().remove("https_proxy");
+                pb.environment().remove("HTTP_PROXY");
+                pb.environment().remove("HTTPS_PROXY");
+                
                 pb.redirectErrorStream(true);
                 
-                Log.i(TAG, "Starting binary...");
+                Log.i(TAG, "=== Starting binary ===");
+                Log.i(TAG, "Binary path: " + binaryFile.getAbsolutePath());
+                Log.i(TAG, "Work dir: " + workDir.getAbsolutePath());
+                Log.i(TAG, "Config: " + configFile.getAbsolutePath());
+                
                 binaryProcess = pb.start();
                 
+                // 读取全部输出并记录日志
                 BufferedReader reader = new BufferedReader(
                     new InputStreamReader(binaryProcess.getInputStream()));
                 String line;
+                StringBuilder outputLog = new StringBuilder();
                 while ((line = reader.readLine()) != null) {
-                    Log.d(TAG, "Binary: " + line);
-                    // 检测 Web UI 启动
-                    if (line.contains("Web UI") || line.contains("listening") || line.contains("Listening")) {
-                        Log.i(TAG, "Web UI detected!");
+                    Log.d(TAG, "BIN: " + line);
+                    outputLog.append(line).append("\n");
+                    
+                    // 检测服务启动成功
+                    if (line.contains("listening") || line.contains("Web UI") 
+                        || line.contains("started") || line.contains("18423")) {
+                        Log.i(TAG, "=== Service detected as ready ===");
                         notifyServiceReady();
                     }
                 }
+                
+                // 进程退出
+                int exitCode = binaryProcess.exitValue();
+                Log.w(TAG, "Binary exited with code: " + exitCode);
+                Log.w(TAG, "Last output:\n" + outputLog.toString());
                 
             } catch (Exception e) {
                 Log.e(TAG, "Failed to start binary", e);
@@ -99,27 +135,54 @@ public class BinaryService extends Service {
         startMonitorThread();
     }
     
+    private void createDefaultConfig(File configFile) throws IOException {
+        String defaultConfig = "# 番茄小说下载器配置\n" +
+            "novel_format: txt\n" +
+            "jpeg_quality: 80\n" +
+            "first_line_indent_em: 2\n" +
+            "max_workers: 4\n" +
+            "request_timeout: 30\n" +
+            "min_wait_time: 500\n" +
+            "max_wait_time: 2000\n" +
+            "min_connect_timeout: 5\n" +
+            "media_download_workers: 2\n" +
+            "segment_comments_top_n: 5\n" +
+            "segment_comments_workers: 2\n" +
+            "preferred_book_name_field: book_name\n";
+        
+        FileOutputStream fos = new FileOutputStream(configFile);
+        fos.write(defaultConfig.getBytes());
+        fos.close();
+        Log.i(TAG, "Created default config.yml");
+    }
+    
     private void startReadyCheckThread() {
         new Thread(() -> {
-            for (int i = 0; i < 30; i++) { // 最多等90秒
+            for (int i = 0; i < 60; i++) { // 最多等3分钟
                 try {
                     Thread.sleep(3000);
                     if (isHttpServerRunning()) {
-                        Log.i(TAG, "HTTP server is ready!");
+                        Log.i(TAG, "=== HTTP server confirmed ready ===");
                         notifyServiceReady();
+                        updateNotification("服务运行中 - " + WEB_URL);
                         return;
+                    }
+                    if (i % 5 == 4) {
+                        Log.d(TAG, "Waiting for server... (" + ((i+1)*3) + "s)");
+                        updateNotification("正在启动服务... (" + ((i+1)*3) + "s)");
                     }
                 } catch (InterruptedException e) {
                     return;
                 }
             }
             Log.w(TAG, "HTTP server did not start in time");
+            updateNotification("服务启动失败，请重试");
         }).start();
     }
     
     private boolean isHttpServerRunning() {
         try {
-            URL url = new URL(WEB_URL);
+            URL url = new URL(WEB_URL + "/api/status");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setConnectTimeout(2000);
             conn.setReadTimeout(2000);
@@ -136,7 +199,6 @@ public class BinaryService extends Service {
         Intent intent = new Intent("BINARY_SERVICE_READY");
         intent.putExtra("url", WEB_URL);
         sendBroadcast(intent);
-        Log.i(TAG, "Broadcast BINARY_SERVICE_READY sent");
     }
     
     private void copyBinaryFromAssets(File destFile) throws IOException {
@@ -149,26 +211,25 @@ public class BinaryService extends Service {
         }
         os.close();
         is.close();
-        destFile.setExecutable(true, false);
+        Log.i(TAG, "Binary copied, size: " + destFile.length() + " bytes");
     }
     
     private void startMonitorThread() {
         monitorThread = new Thread(() -> {
             while (!Thread.currentThread().isInterrupted()) {
                 try {
-                    Thread.sleep(5000);
-                    
+                    Thread.sleep(10000);
                     if (binaryProcess != null) {
                         try {
                             binaryProcess.exitValue();
                             Log.w(TAG, "Binary process exited, restarting...");
+                            binaryProcess = null;
                             startBinary();
                             break;
                         } catch (IllegalThreadStateException e) {
                             // Process still running
                         }
                     }
-                    
                 } catch (InterruptedException e) {
                     break;
                 }
@@ -181,7 +242,6 @@ public class BinaryService extends Service {
         if (monitorThread != null) {
             monitorThread.interrupt();
         }
-        
         if (binaryProcess != null) {
             binaryProcess.destroy();
             try {
@@ -196,34 +256,36 @@ public class BinaryService extends Service {
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
-                CHANNEL_ID,
-                "小说下载器",
-                NotificationManager.IMPORTANCE_LOW
-            );
-            channel.setDescription("保持服务运行");
+                CHANNEL_ID, "小说下载器", NotificationManager.IMPORTANCE_LOW);
+            channel.setDescription("保持番茄小说下载服务运行");
             NotificationManager nm = getSystemService(NotificationManager.class);
             nm.createNotificationChannel(channel);
         }
     }
     
-    private Notification buildNotification() {
+    private Notification buildNotification(String text) {
         Intent intent = new Intent(this, MainActivity.class);
-        PendingIntent pendingIntent = PendingIntent.getActivity(
+        PendingIntent pi = PendingIntent.getActivity(
             this, 0, intent, PendingIntent.FLAG_IMMUTABLE);
         
         return new Notification.Builder(this, CHANNEL_ID)
             .setContentTitle("番茄小说下载器")
-            .setContentText("服务运行中")
+            .setContentText(text)
             .setSmallIcon(android.R.drawable.ic_media_play)
-            .setContentIntent(pendingIntent)
+            .setContentIntent(pi)
             .setOngoing(true)
             .build();
+    }
+    
+    private void updateNotification(String text) {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        nm.notify(NOTIFICATION_ID, buildNotification(text));
     }
     
     private void acquireWakeLock() {
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
-        wakeLock.acquire();
+        wakeLock.acquire(10 * 60 * 1000L); // 10分钟超时
     }
     
     private void releaseWakeLock() {
