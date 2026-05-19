@@ -81,7 +81,7 @@ public class MainActivity extends AppCompatActivity {
             "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
 
-        webView.setWebDownloadListener(new DownloadListener() {
+        webView.setDownloadListener(new DownloadListener() {
             @Override
             public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {
                 // 使用系统下载管理器处理文件下载
