@@ -82,6 +82,11 @@ public class BinaryService extends Service {
                 String line;
                 while ((line = reader.readLine()) != null) {
                     Log.d(TAG, "Binary: " + line);
+                    // 检测 Web UI 启动
+                    if (line.contains("Web UI") || line.contains("listening") || line.contains("Listening")) {
+                        Log.i(TAG, "Web UI detected!");
+                        notifyServiceReady();
+                    }
                 }
                 
             } catch (Exception e) {
@@ -89,7 +94,49 @@ public class BinaryService extends Service {
             }
         }).start();
         
+        // 启动就绪检测线程
+        startReadyCheckThread();
         startMonitorThread();
+    }
+    
+    private void startReadyCheckThread() {
+        new Thread(() -> {
+            for (int i = 0; i < 30; i++) { // 最多等90秒
+                try {
+                    Thread.sleep(3000);
+                    if (isHttpServerRunning()) {
+                        Log.i(TAG, "HTTP server is ready!");
+                        notifyServiceReady();
+                        return;
+                    }
+                } catch (InterruptedException e) {
+                    return;
+                }
+            }
+            Log.w(TAG, "HTTP server did not start in time");
+        }).start();
+    }
+    
+    private boolean isHttpServerRunning() {
+        try {
+            URL url = new URL(WEB_URL);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(2000);
+            conn.setReadTimeout(2000);
+            conn.setRequestMethod("GET");
+            int code = conn.getResponseCode();
+            conn.disconnect();
+            return code == 200;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+    
+    private void notifyServiceReady() {
+        Intent intent = new Intent("BINARY_SERVICE_READY");
+        intent.putExtra("url", WEB_URL);
+        sendBroadcast(intent);
+        Log.i(TAG, "Broadcast BINARY_SERVICE_READY sent");
     }
     
     private void copyBinaryFromAssets(File destFile) throws IOException {
