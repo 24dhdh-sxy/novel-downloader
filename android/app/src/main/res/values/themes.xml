@@ -1,301 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base application theme for Light Mode -->
-    <style name="Theme.TomatoNovel" parent="Theme.Material3.Light.NoActionBar">
+    <!-- Base application theme -->
+    <style name="Theme.TomatoNovel" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Primary brand color -->
-        <item name="colorPrimary">@color/md_theme_light_primary</item>
-        <item name="colorOnPrimary">@color/md_theme_light_onPrimary</item>
-        <item name="colorPrimaryContainer">@color/md_theme_light_primaryContainer</item>
-        <item name="colorOnPrimaryContainer">@color/md_theme_light_onPrimaryContainer</item>
-
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryVariant">@color/primary_variant</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        
         <!-- Secondary brand color -->
-        <item name="colorSecondary">@color/md_theme_light_secondary</item>
-        <item name="colorOnSecondary">@color/md_theme_light_onSecondary</item>
-        <item name="colorSecondaryContainer">@color/md_theme_light_secondaryContainer</item>
-        <item name="colorOnSecondaryContainer">@color/md_theme_light_onSecondaryContainer</item>
-
-        <!-- Tertiary brand color -->
-        <item name="colorTertiary">@color/md_theme_light_tertiary</item>
-        <item name="colorOnTertiary">@color/md_theme_light_onTertiary</item>
-        <item name="colorTertiaryContainer">@color/md_theme_light_tertiaryContainer</item>
-        <item name="colorOnTertiaryContainer">@color/md_theme_light_onTertiaryContainer</item>
-
-        <!-- Error color -->
-        <item name="colorError">@color/md_theme_light_error</item>
-        <item name="colorOnError">@color/md_theme_light_onError</item>
-        <item name="colorErrorContainer">@color/md_theme_light_errorContainer</item>
-        <item name="colorOnErrorContainer">@color/md_theme_light_onErrorContainer</item>
-
-        <!-- Background color -->
-        <item name="android:colorBackground">@color/md_theme_light_background</item>
-        <item name="colorOnBackground">@color/md_theme_light_onBackground</item>
-
-        <!-- Surface color -->
-        <item name="colorSurface">@color/md_theme_light_surface</item>
-        <item name="colorOnSurface">@color/md_theme_light_onSurface</item>
-        <item name="colorSurfaceVariant">@color/md_theme_light_surfaceVariant</item>
-        <item name="colorOnSurfaceVariant">@color/md_theme_light_onSurfaceVariant</item>
-
-        <!-- Outline color -->
-        <item name="colorOutline">@color/md_theme_light_outline</item>
-        <item name="colorOutlineVariant">@color/md_theme_light_outlineVariant</item>
-
-        <!-- Inverse colors -->
-        <item name="colorInverseSurface">@color/md_theme_light_inverseSurface</item>
-        <item name="colorInverseOnSurface">@color/md_theme_light_inverseOnSurface</item>
-        <item name="colorInversePrimary">@color/md_theme_light_inversePrimary</item>
-
-        <!-- Surface tint -->
-        <item name="colorSurfaceTint">@color/md_theme_light_surfaceTint</item>
-
+        <item name="colorSecondary">@color/secondary</item>
+        <item name="colorSecondaryVariant">@color/secondary_variant</item>
+        <item name="colorOnSecondary">@color/on_secondary</item>
+        
+        <!-- Background -->
+        <item name="android:colorBackground">@color/background</item>
+        <item name="colorOnBackground">@color/on_background</item>
+        
+        <!-- Surface -->
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        
+        <!-- Error -->
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">@color/on_error</item>
+        
         <!-- Status bar -->
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
-
-        <!-- Window properties -->
-        <item name="android:windowTranslucentStatus">true</item>
-        <item name="android:windowTranslucentNavigation">false</item>
-        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
-        <item name="android:fitsSystemWindows">false</item>
-
-        <!-- Edge to edge -->
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-
-        <!-- Typography -->
-        <item name="textAppearanceDisplayLarge">@style/TextAppearance.TomatoNovel.DisplayLarge</item>
-        <item name="textAppearanceDisplayMedium">@style/TextAppearance.TomatoNovel.DisplayMedium</item>
-        <item name="textAppearanceDisplaySmall">@style/TextAppearance.TomatoNovel.DisplaySmall</item>
-        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.TomatoNovel.HeadlineLarge</item>
-        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.TomatoNovel.HeadlineMedium</item>
-        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.TomatoNovel.HeadlineSmall</item>
-        <item name="textAppearanceTitleLarge">@style/TextAppearance.TomatoNovel.TitleLarge</item>
-        <item name="textAppearanceTitleMedium">@style/TextAppearance.TomatoNovel.TitleMedium</item>
-        <item name="textAppearanceTitleSmall">@style/TextAppearance.TomatoNovel.TitleSmall</item>
-        <item name="textAppearanceBodyLarge">@style/TextAppearance.TomatoNovel.BodyLarge</item>
-        <item name="textAppearanceBodyMedium">@style/TextAppearance.TomatoNovel.BodyMedium</item>
-        <item name="textAppearanceBodySmall">@style/TextAppearance.TomatoNovel.BodySmall</item>
-        <item name="textAppearanceLabelLarge">@style/TextAppearance.TomatoNovel.LabelLarge</item>
-        <item name="textAppearanceLabelMedium">@style/TextAppearance.TomatoNovel.LabelMedium</item>
-        <item name="textAppearanceLabelSmall">@style/TextAppearance.TomatoNovel.LabelSmall</item>
-
-        <!-- Shape appearances -->
-        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.TomatoNovel.SmallComponent</item>
-        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.TomatoNovel.MediumComponent</item>
-        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.TomatoNovel.LargeComponent</item>
-
+        
+        <!-- Shape appearance -->
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Large</item>
+        
         <!-- Component styles -->
-        <item name="materialButtonStyle">@style/Widget.TomatoNovel.Button</item>
-        <item name="materialButtonOutlinedStyle">@style/Widget.TomatoNovel.Button.OutlinedButton</item>
-        <item name="materialButtonTextStyle">@style/Widget.TomatoNovel.Button.TextButton</item>
-        <item name="textInputStyle">@style/Widget.TomatoNovel.TextInputLayout</item>
-        <item name="bottomNavigationStyle">@style/Widget.TomatoNovel.BottomNavigationView</item>
-        <item name="toolbarStyle">@style/Widget.TomatoNovel.Toolbar</item>
-        <item name="cardViewStyle">@style/Widget.TomatoNovel.CardView</item>
-        <item name="floatingActionButtonStyle">@style/Widget.TomatoNovel.FloatingActionButton</item>
-        <item name="snackbarStyle">@style/Widget.TomatoNovel.Snackbar</item>
+        <item name="bottomNavigationStyle">@style/Widget.BottomNavigation</item>
+        <item name="cardViewStyle">@style/Widget.Card</item>
+        <item name="floatingActionButtonStyle">@style/Widget.FAB</item>
     </style>
-
-    <!-- Dark Theme -->
-    <style name="Theme.TomatoNovel.Dark" parent="Theme.Material3.Dark.NoActionBar">
-        <!-- Primary brand color -->
-        <item name="colorPrimary">@color/md_theme_dark_primary</item>
-        <item name="colorOnPrimary">@color/md_theme_dark_onPrimary</item>
-        <item name="colorPrimaryContainer">@color/md_theme_dark_primaryContainer</item>
-        <item name="colorOnPrimaryContainer">@color/md_theme_dark_onPrimaryContainer</item>
-
-        <!-- Secondary brand color -->
-        <item name="colorSecondary">@color/md_theme_dark_secondary</item>
-        <item name="colorOnSecondary">@color/md_theme_dark_onSecondary</item>
-        <item name="colorSecondaryContainer">@color/md_theme_dark_secondaryContainer</item>
-        <item name="colorOnSecondaryContainer">@color/md_theme_dark_onSecondaryContainer</item>
-
-        <!-- Tertiary brand color -->
-        <item name="colorTertiary">@color/md_theme_dark_tertiary</item>
-        <item name="colorOnTertiary">@color/md_theme_dark_onTertiary</item>
-        <item name="colorTertiaryContainer">@color/md_theme_dark_tertiaryContainer</item>
-        <item name="colorOnTertiaryContainer">@color/md_theme_dark_onTertiaryContainer</item>
-
-        <!-- Error color -->
-        <item name="colorError">@color/md_theme_dark_error</item>
-        <item name="colorOnError">@color/md_theme_dark_onError</item>
-        <item name="colorErrorContainer">@color/md_theme_dark_errorContainer</item>
-        <item name="colorOnErrorContainer">@color/md_theme_dark_onErrorContainer</item>
-
-        <!-- Background color -->
-        <item name="android:colorBackground">@color/md_theme_dark_background</item>
-        <item name="colorOnBackground">@color/md_theme_dark_onBackground</item>
-
-        <!-- Surface color -->
-        <item name="colorSurface">@color/md_theme_dark_surface</item>
-        <item name="colorOnSurface">@color/md_theme_dark_onSurface</item>
-        <item name="colorSurfaceVariant">@color/md_theme_dark_surfaceVariant</item>
-        <item name="colorOnSurfaceVariant">@color/md_theme_dark_onSurfaceVariant</item>
-
-        <!-- Outline color -->
-        <item name="colorOutline">@color/md_theme_dark_outline</item>
-        <item name="colorOutlineVariant">@color/md_theme_dark_outlineVariant</item>
-
-        <!-- Inverse colors -->
-        <item name="colorInverseSurface">@color/md_theme_dark_inverseSurface</item>
-        <item name="colorInverseOnSurface">@color/md_theme_dark_inverseOnSurface</item>
-        <item name="colorInversePrimary">@color/md_theme_dark_inversePrimary</item>
-
-        <!-- Surface tint -->
-        <item name="colorSurfaceTint">@color/md_theme_dark_surfaceTint</item>
-
-        <!-- Status bar -->
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
-
-        <!-- Window properties -->
-        <item name="android:windowTranslucentStatus">true</item>
-        <item name="android:windowTranslucentNavigation">false</item>
-        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
-        <item name="android:fitsSystemWindows">false</item>
-
-        <!-- Edge to edge -->
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-
-        <!-- Component styles -->
-        <item name="materialButtonStyle">@style/Widget.TomatoNovel.Button</item>
-        <item name="bottomNavigationStyle">@style/Widget.TomatoNovel.BottomNavigationView</item>
+    
+    <!-- Full screen theme for reader -->
+    <style name="Theme.TomatoNovel.FullScreen" parent="Theme.TomatoNovel">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
     </style>
-
-    <!-- Typography -->
-    <style name="TextAppearance.TomatoNovel.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
-        <item name="fontFamily">@font/roboto_medium</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
-        <item name="fontFamily">@font/roboto_medium</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
-        <item name="fontFamily">@font/roboto_medium</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
-        <item name="fontFamily">@font/roboto_medium</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="fontFamily">@font/roboto_medium</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="fontFamily">@font/roboto_medium</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
-        <item name="fontFamily">@font/roboto_medium</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
-        <item name="fontFamily">@font/roboto_medium</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
-        <item name="fontFamily">@font/roboto_medium</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
-        <item name="fontFamily">@font/roboto_regular</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
-        <item name="fontFamily">@font/roboto_regular</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.BodySmall" parent="TextAppearance.Material3.BodySmall">
-        <item name="fontFamily">@font/roboto_regular</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
-        <item name="fontFamily">@font/roboto_medium</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
-        <item name="fontFamily">@font/roboto_medium</item>
-    </style>
-
-    <style name="TextAppearance.TomatoNovel.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
-        <item name="fontFamily">@font/roboto_medium</item>
-    </style>
-
-    <!-- Shape Appearances -->
-    <style name="ShapeAppearance.TomatoNovel.SmallComponent" parent="ShapeAppearance.Material3.SmallComponent">
+    
+    <!-- Shape appearances -->
+    <style name="ShapeAppearance.Small" parent="ShapeAppearance.MaterialComponents.SmallComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">8dp</item>
     </style>
-
-    <style name="ShapeAppearance.TomatoNovel.MediumComponent" parent="ShapeAppearance.Material3.MediumComponent">
+    
+    <style name="ShapeAppearance.Medium" parent="ShapeAppearance.MaterialComponents.MediumComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">12dp</item>
     </style>
-
-    <style name="ShapeAppearance.TomatoNovel.LargeComponent" parent="ShapeAppearance.Material3.LargeComponent">
+    
+    <style name="ShapeAppearance.Large" parent="ShapeAppearance.MaterialComponents.LargeComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
     </style>
-
-    <!-- Component Styles -->
-    <style name="Widget.TomatoNovel.Button" parent="Widget.Material3.Button">
-        <item name="android:textAppearance">@style/TextAppearance.TomatoNovel.LabelLarge</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="cornerRadius">24dp</item>
-    </style>
-
-    <style name="Widget.TomatoNovel.Button.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:textAppearance">@style/TextAppearance.TomatoNovel.LabelLarge</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="cornerRadius">24dp</item>
-    </style>
-
-    <style name="Widget.TomatoNovel.Button.TextButton" parent="Widget.Material3.Button.TextButton">
-        <item name="android:textAppearance">@style/TextAppearance.TomatoNovel.LabelLarge</item>
-        <item name="android:minHeight">48dp</item>
-    </style>
-
-    <style name="Widget.TomatoNovel.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxCornerRadiusTopStart">12dp</item>
-        <item name="boxCornerRadiusTopEnd">12dp</item>
-        <item name="boxCornerRadiusBottomStart">12dp</item>
-        <item name="boxCornerRadiusBottomEnd">12dp</item>
-    </style>
-
-    <style name="Widget.TomatoNovel.BottomNavigationView" parent="Widget.Material3.BottomNavigationView">
+    
+    <!-- Component styles -->
+    <style name="Widget.BottomNavigation" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="elevation">8dp</item>
+        <item name="background">@drawable/bg_bottom_nav</item>
         <item name="itemIconTint">@color/bottom_nav_item_color</item>
         <item name="itemTextColor">@color/bottom_nav_item_color</item>
-        <item name="itemRippleColor">@color/bottom_nav_ripple_light</item>
-        <item name="itemActiveIndicatorStyle">@style/Widget.TomatoNovel.BottomNavigationView.ActiveIndicator</item>
-        <item name="background">@drawable/bg_bottom_nav</item>
-        <item name="elevation">8dp</item>
+        <item name="itemRippleColor">@color/primary</item>
     </style>
-
-    <style name="Widget.TomatoNovel.BottomNavigationView.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@color/md_theme_light_primaryContainer</item>
+    
+    <style name="Widget.Card" parent="Widget.MaterialComponents.CardView">
+        <item name="cardElevation">4dp</item>
+        <item name="cardCornerRadius">12dp</item>
     </style>
-
-    <style name="Widget.TomatoNovel.Toolbar" parent="Widget.Material3.Toolbar">
-        <item name="android:background">@android:color/transparent</item>
-        <item name="titleTextAppearance">@style/TextAppearance.TomatoNovel.TitleLarge</item>
-    </style>
-
-    <style name="Widget.TomatoNovel.CardView" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardCornerRadius">16dp</item>
-        <item name="cardElevation">2dp</item>
-    </style>
-
-    <style name="Widget.TomatoNovel.FloatingActionButton" parent="Widget.Material3.FloatingActionButton.Primary">
-        <item name="elevation">4dp</item>
-    </style>
-
-    <style name="Widget.TomatoNovel.Snackbar" parent="Widget.Material3.Snackbar">
-        <item name="android:layout_margin">16dp</item>
-        <item name="cornerRadius">8dp</item>
+    
+    <style name="Widget.FAB" parent="Widget.MaterialComponents.FloatingActionButton">
+        <item name="backgroundTint">@color/primary</item>
+        <item name="tint">@color/on_primary</item>
     </style>
 </resources>
