@@ -1,107 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Material You Dynamic Colors - Light Theme -->
-    <color name="md_theme_light_primary">#FF6750A4</color>
-    <color name="md_theme_light_onPrimary">#FFFFFFFF</color>
-    <color name="md_theme_light_primaryContainer">#FFEADDFF</color>
-    <color name="md_theme_light_onPrimaryContainer">#FF21005D</color>
-    <color name="md_theme_light_secondary">#FF625B71</color>
-    <color name="md_theme_light_onSecondary">#FFFFFFFF</color>
-    <color name="md_theme_light_secondaryContainer">#FFE8DEF8</color>
-    <color name="md_theme_light_onSecondaryContainer">#FF1D192B</color>
-    <color name="md_theme_light_tertiary">#FF7D5260</color>
-    <color name="md_theme_light_onTertiary">#FFFFFFFF</color>
-    <color name="md_theme_light_tertiaryContainer">#FFFFD8E4</color>
-    <color name="md_theme_light_onTertiaryContainer">#FF31111D</color>
-    <color name="md_theme_light_error">#FFB3261E</color>
-    <color name="md_theme_light_onError">#FFFFFFFF</color>
-    <color name="md_theme_light_errorContainer">#FFF9DEDC</color>
-    <color name="md_theme_light_onErrorContainer">#FF410E0B</color>
-    <color name="md_theme_light_outline">#FF79747E</color>
-    <color name="md_theme_light_background">#FFFFFBFE</color>
-    <color name="md_theme_light_onBackground">#FF1C1B1F</color>
-    <color name="md_theme_light_surface">#FFFFFBFE</color>
-    <color name="md_theme_light_onSurface">#FF1C1B1F</color>
-    <color name="md_theme_light_surfaceVariant">#FFE7E0EC</color>
-    <color name="md_theme_light_onSurfaceVariant">#FF49454F</color>
-    <color name="md_theme_light_inverseSurface">#FF313033</color>
-    <color name="md_theme_light_inverseOnSurface">#FFF4EFF4</color>
-    <color name="md_theme_light_inversePrimary">#FFD0BCFF</color>
-    <color name="md_theme_light_shadow">#FF000000</color>
-    <color name="md_theme_light_surfaceTint">#FF6750A4</color>
-    <color name="md_theme_light_outlineVariant">#FFCAC4D0</color>
-    <color name="md_theme_light_scrim">#FF000000</color>
-
-    <!-- Material You Dynamic Colors - Dark Theme -->
-    <color name="md_theme_dark_primary">#FFD0BCFF</color>
-    <color name="md_theme_dark_onPrimary">#FF381E72</color>
-    <color name="md_theme_dark_primaryContainer">#FF4F378B</color>
-    <color name="md_theme_dark_onPrimaryContainer">#FFEADDFF</color>
-    <color name="md_theme_dark_secondary">#FFCCC2DC</color>
-    <color name="md_theme_dark_onSecondary">#FF332D41</color>
-    <color name="md_theme_dark_secondaryContainer">#FF4A4458</color>
-    <color name="md_theme_dark_onSecondaryContainer">#FFE8DEF8</color>
-    <color name="md_theme_dark_tertiary">#FFEFB8C8</color>
-    <color name="md_theme_dark_onTertiary">#FF492532</color>
-    <color name="md_theme_dark_tertiaryContainer">#FF633B48</color>
-    <color name="md_theme_dark_onTertiaryContainer">#FFFFD8E4</color>
-    <color name="md_theme_dark_error">#FFF2B8B5</color>
-    <color name="md_theme_dark_onError">#FF601410</color>
-    <color name="md_theme_dark_errorContainer">#FF8C1D18</color>
-    <color name="md_theme_dark_onErrorContainer">#FFF9DEDC</color>
-    <color name="md_theme_dark_outline">#FF938F99</color>
-    <color name="md_theme_dark_background">#FF1C1B1F</color>
-    <color name="md_theme_dark_onBackground">#FFE6E1E5</color>
-    <color name="md_theme_dark_surface">#FF1C1B1F</color>
-    <color name="md_theme_dark_onSurface">#FFE6E1E5</color>
-    <color name="md_theme_dark_surfaceVariant">#FF49454F</color>
-    <color name="md_theme_dark_onSurfaceVariant">#FFCAC4D0</color>
-    <color name="md_theme_dark_inverseSurface">#FFE6E1E5</color>
-    <color name="md_theme_dark_inverseOnSurface">#FF322F35</color>
-    <color name="md_theme_dark_inversePrimary">#FF6750A4</color>
-    <color name="md_theme_dark_shadow">#FF000000</color>
-    <color name="md_theme_dark_surfaceTint">#FFD0BCFF</color>
-    <color name="md_theme_dark_outlineVariant">#FF49454F</color>
-    <color name="md_theme_dark_scrim">#FF000000</color>
-
-    <!-- Custom App Colors -->
-    <color name="seed">#FF6750A4</color>
-    <color name="tomato_red">#FFE53935</color>
-    <color name="tomato_red_light">#FFEF9A9A</color>
-    <color name="tomato_red_dark">#FFB71C1C</color>
-    <color name="success_green">#FF4CAF50</color>
-    <color name="warning_amber">#FFFFA000</color>
-    <color name="info_blue">#FF2196F3</color>
-
-    <!-- Text Colors -->
-    <color name="text_primary_light">#FF1C1B1F</color>
-    <color name="text_secondary_light">#FF49454F</color>
-    <color name="text_tertiary_light">#FF79747E</color>
-    <color name="text_disabled_light">#611C1B1F</color>
-    <color name="text_primary_dark">#FFE6E1E5</color>
-    <color name="text_secondary_dark">#FFCAC4D0</color>
-    <color name="text_tertiary_dark">#FF938F99</color>
-    <color name="text_disabled_dark">#61E6E1E5</color>
-
-    <!-- Surface Colors -->
-    <color name="surface_1_light">#FFF6F2F7</color>
-    <color name="surface_2_light">#FFF3EEF7</color>
-    <color name="surface_3_light">#FFEFE9F4</color>
-    <color name="surface_4_light">#FFEDE7F3</color>
-    <color name="surface_5_light">#FFEAE4F1</color>
-    <color name="surface_1_dark">#FF252429</color>
-    <color name="surface_2_dark">#FF2A2830</color>
-    <color name="surface_3_dark">#FF2F2D38</color>
-    <color name="surface_4_dark">#FF312F3B</color>
-    <color name="surface_5_dark">#FF34323E</color>
-
-    <!-- Status Bar -->
-    <color name="status_bar_light">#80FFFFFF</color>
-    <color name="status_bar_dark">#801C1B1F</color>
-
-    <!-- Bottom Navigation -->
-    <color name="bottom_nav_background_light">#FFFFFBFE</color>
-    <color name="bottom_nav_background_dark">#FF1C1B1F</color>
-    <color name="bottom_nav_ripple_light">#1F6750A4</color>
-    <color name="bottom_nav_ripple_dark">#1FD0BCFF</color>
+    <!-- Primary -->
+    <color name="primary">#FF6B6B</color>
+    <color name="primary_variant">#EE5A5A</color>
+    <color name="on_primary">#FFFFFF</color>
+    
+    <!-- Secondary -->
+    <color name="secondary">#4ECDC4</color>
+    <color name="secondary_variant">#3DBDB5</color>
+    <color name="on_secondary">#FFFFFF</color>
+    
+    <!-- Background -->
+    <color name="background">#FAFAFA</color>
+    <color name="on_background">#212121</color>
+    
+    <!-- Surface -->
+    <color name="surface">#FFFFFF</color>
+    <color name="on_surface">#212121</color>
+    
+    <!-- Error -->
+    <color name="error">#B00020</color>
+    <color name="on_error">#FFFFFF</color>
+    
+    <!-- Custom -->
+    <color name="tomato_red">#FF6B6B</color>
+    <color name="success_green">#4CAF50</color>
+    <color name="warning_amber">#FFC107</color>
+    <color name="info_blue">#2196F3</color>
 </resources>
