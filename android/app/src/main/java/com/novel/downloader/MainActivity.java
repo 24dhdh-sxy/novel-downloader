@@ -21,20 +21,20 @@ import androidx.appcompat.app.AppCompatActivity;
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "MainActivity";
-    private static final String WEB_URL = "http://127.0.0.1:8080";
+    private static final String API_BASE = "http://127.0.0.1:8080";
 
     private WebView webView;
     private ProgressBar progressBar;
     private View loadingView;
     private TextView loadingText;
     private BroadcastReceiver readyReceiver;
-    private boolean webUiReady = false;
+    private boolean serviceReady = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // 全屏
+        // 沉浸式状态栏
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             getWindow().setDecorFitsSystemWindows(false);
         } else {
@@ -54,8 +54,11 @@ public class MainActivity extends AppCompatActivity {
         registerReadyReceiver();
         startBinaryService();
 
-        // 延迟尝试加载（不等待广播也行，直接轮询）
-        webView.postDelayed(this::tryLoadWebUI, 2000);
+        // 先加载本地 UI，UI 内部会自行轮询 API
+        webView.postDelayed(() -> {
+            showLoading(false);
+            webView.loadUrl("file:///android_asset/index.html");
+        }, 500);
     }
 
     private void setupWebView() {
@@ -70,44 +73,45 @@ public class MainActivity extends AppCompatActivity {
         settings.setSupportZoom(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setAllowFileAccessFromFileURLs(true);
+        settings.setAllowUniversalAccessFromFileURLs(true);
         settings.setUserAgentString(
             "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
 
         webView.setWebViewClient(new WebViewClient() {
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
-                // 拦截外部链接，在内部打开
-                if (url.startsWith("http://127.0.0.1") || url.startsWith("http://localhost")) {
-                    return false; // 内部URL正常加载
+                // 本地文件和 API 请求正常加载
+                if (url.startsWith("file:///") || url.startsWith("http://127.0.0.1") || url.startsWith("http://localhost")) {
+                    return false;
                 }
-                view.loadUrl(url); // 其他URL也在WebView中打开
+                // 外部链接也在 WebView 中打开
+                view.loadUrl(url);
                 return true;
             }
 
             @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
-                showLoading(true);
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                showLoading(false);
-                webUiReady = true;
+                // 本地页面加载完成后隐藏 loading
+                if (url.startsWith("file:///")) {
+                    showLoading(false);
+                }
             }
 
             @Override
             public void onReceivedError(WebView view, int errorCode,
                                         String description, String failingUrl) {
                 super.onReceivedError(view, errorCode, description, failingUrl);
-                if (!webUiReady) {
-                    loadingText.setText("正在等待服务启动... (" + errorCode + ")");
-                    // 3秒后重试
-                    webView.postDelayed(MainActivity.this::tryLoadWebUI, 3000);
-                }
             }
         });
     }
@@ -117,11 +121,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onReceive(Context context, Intent intent) {
                 if ("BINARY_SERVICE_READY".equals(intent.getAction())) {
-                    webUiReady = true;
-                    runOnUiThread(() -> {
-                        loadingText.setText("正在加载界面...");
-                        webView.loadUrl(WEB_URL);
-                    });
+                    serviceReady = true;
                 }
             }
         };
@@ -142,20 +142,8 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void tryLoadWebUI() {
-        if (webUiReady) return;
-        runOnUiThread(() -> {
-            loadingText.setText("正在连接本地服务...");
-            webView.loadUrl(WEB_URL);
-        });
-        // 如果还没加载成功，继续轮询
-        if (!webUiReady) {
-            webView.postDelayed(this::tryLoadWebUI, 3000);
-        }
-    }
-
     private void showLoading(boolean show) {
-        if (show && !webUiReady) {
+        if (show) {
             loadingView.setVisibility(View.VISIBLE);
             progressBar.setVisibility(View.VISIBLE);
             webView.setVisibility(View.GONE);

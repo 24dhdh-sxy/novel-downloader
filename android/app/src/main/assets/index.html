@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#FF6B35">
+<title>番茄小说下载器</title>
+<style>
+/* ========== CSS Variables & Reset ========== */
+:root {
+  --primary: #FF6B35;
+  --primary-light: #FF8F65;
+  --primary-dark: #E55A25;
+  --primary-bg: #FFF3ED;
+  --accent: #FF4757;
+  --success: #2ED573;
+  --warning: #FFA502;
+  --info: #3742FA;
+  --bg: #F5F5F7;
+  --surface: #FFFFFF;
+  --surface-hover: #FAFAFA;
+  --text-primary: #1A1A2E;
+  --text-secondary: #6B7280;
+  --text-tertiary: #9CA3AF;
+  --border: #E5E7EB;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.12);
+  --shadow-xl: 0 20px 50px rgba(0,0,0,0.15);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-height: 56px;
+  --header-height: 56px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== App Shell ========== */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  background: var(--bg);
+}
+
+/* ========== Header ========== */
+.app-header {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  position: relative;
+  z-index: 100;
+  flex-shrink: 0;
+  box-shadow: 0 2px 10px rgba(255,107,53,0.3);
+}
+
+.app-header .header-icon {
+  margin-right: 8px;
+  font-size: 20px;
+}
+
+/* ========== Page Container ========== */
+.page-container {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 16px);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  -webkit-overflow-scrolling: touch;
+}
+
+.page.active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* ========== Bottom Navigation ========== */
+.bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--nav-height) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--surface);
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--border);
+  z-index: 100;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--transition);
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.nav-item.active {
+  color: var(--primary);
+}
+
+.nav-item .nav-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition);
+}
+
+.nav-item.active .nav-icon {
+  transform: scale(1.1);
+}
+
+.nav-item .nav-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  transition: fill var(--transition);
+}
+
+.nav-item .nav-badge {
+  position: absolute;
+  top: 4px;
+  right: 50%;
+  margin-right: -18px;
+  min-width: 16px;
+  height: 16px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  transform: scale(0);
+  transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+.nav-item .nav-badge.show {
+  transform: scale(1);
+}
+
+/* ========== Search Page ========== */
+.search-bar {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.search-bar input {
+  width: 100%;
+  height: 44px;
+  padding: 0 44px 0 42px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.search-bar input:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(255,107,53,0.15);
+}
+
+.search-bar input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.search-bar .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-tertiary);
+}
+
+.search-bar .search-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.search-bar .search-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition), transform 0.15s ease;
+}
+
+.search-bar .search-btn:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.search-bar .search-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: #fff;
+}
+
+/* ========== Book Cards ========== */
+.book-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.book-card {
+  display: flex;
+  gap: 12px;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: cardIn 0.35s ease both;
+}
+
+.book-card:active {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-md);
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.book-cover {
+  width: 72px;
+  height: 96px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--primary-light), var(--primary));
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 28px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  position: relative;
+}
+
+.book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.book-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.book-info .book-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.book-info .book-author {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.book-info .book-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.book-info .book-meta span {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  background: var(--bg);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.book-info .book-abstract {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+/* ========== Empty State ========== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.empty-state .empty-icon {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 16px;
+  opacity: 0.4;
+}
+
+.empty-state .empty-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.empty-state .empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+}
+
+.empty-state .empty-desc {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ========== Loading ========== */
+.loading-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ========== Detail Modal ========== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-panel {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  max-height: 85vh;
+  background: var(--surface);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  z-index: 201;
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-xl);
+}
+
+.modal-panel.show {
+  transform: translateY(0);
+}
+
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--border);
+  border-radius: var(--radius-full);
+  margin: 10px auto 0;
+  flex-shrink: 0;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.modal-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: var(--bg);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: background var(--transition);
+}
+
+.modal-close:active {
+  background: var(--border);
+}
+
+.modal-close svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.detail-hero {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.detail-cover {
+  width: 90px;
+  height: 120px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--primary-light), var(--primary));
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 36px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.detail-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.detail-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.detail-info .detail-name {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.detail-info .detail-author {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.detail-info .detail-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.detail-info .detail-stats span {
+  font-size: 11px;
+  color: var(--primary);
+  background: var(--primary-bg);
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-weight: 500;
+}
+
+.detail-abstract {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: var(--radius-md);
+}
+
+.detail-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.btn {
+  flex: 1;
+  height: 44px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.15s ease, opacity var(--transition);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+}
+
+.btn-secondary {
+  background: var(--bg);
+  color: var(--text-primary);
+}
+
+.btn-danger {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-sm {
+  height: 34px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  flex: none;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* ========== Chapter List ========== */
+.chapter-section {
+  margin-top: 8px;
+}
+
+.chapter-section h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chapter-section h4 span {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.chapter-list {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  -webkit-overflow-scrolling: touch;
+}
+
+.chapter-item {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.15s ease;
+}
+
+.chapter-item:last-child {
+  border-bottom: none;
+}
+
+.chapter-item:active {
+  background: var(--bg);
+}
+
+.chapter-item .ch-index {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  min-width: 28px;
+  text-align: right;
+}
+
+/* ========== Job Cards ========== */
+.job-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 10px;
+  animation: cardIn 0.35s ease both;
+}
+
+.job-card .job-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.job-card .job-title {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  margin-right: 8px;
+}
+
+.job-status {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.job-status.running {
+  background: #E8F5E9;
+  color: #2E7D32;
+}
+
+.job-status.completed {
+  background: #E3F2FD;
+  color: #1565C0;
+}
+
+.job-status.failed {
+  background: #FFEBEE;
+  color: #C62828;
+}
+
+.job-status.cancelled {
+  background: #FFF3E0;
+  color: #E65100;
+}
+
+.job-status.pending {
+  background: #F3E5F5;
+  color: #6A1B9A;
+}
+
+.job-progress {
+  margin: 8px 0;
+}
+
+.progress-bar {
+  height: 6px;
+  background: var(--bg);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  border-radius: var(--radius-full);
+  transition: width 0.5s ease;
+  position: relative;
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.job-detail {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+}
+
+.job-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* ========== Settings Page ========== */
+.settings-group {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.settings-group-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 8px 16px 4px;
+}
+
+.setting-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s ease;
+}
+
+.setting-item:last-child {
+  border-bottom: none;
+}
+
+.setting-item:active {
+  background: var(--surface-hover);
+}
+
+.setting-label {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.setting-desc {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.setting-value {
+  font-size: 13px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.setting-input {
+  width: 140px;
+  height: 36px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 10px;
+  font-size: 13px;
+  text-align: right;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color var(--transition);
+  background: var(--bg);
+}
+
+.setting-input:focus {
+  border-color: var(--primary);
+}
+
+.setting-select {
+  width: 140px;
+  height: 36px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 8px;
+  font-size: 13px;
+  text-align: right;
+  color: var(--text-primary);
+  outline: none;
+  background: var(--bg);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+/* ========== Toggle Switch ========== */
+.toggle {
+  width: 46px;
+  height: 26px;
+  background: var(--border);
+  border-radius: var(--radius-full);
+  position: relative;
+  cursor: pointer;
+  transition: background var(--transition);
+  flex-shrink: 0;
+}
+
+.toggle.on {
+  background: var(--primary);
+}
+
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  transition: transform var(--transition);
+}
+
+.toggle.on::after {
+  transform: translateX(20px);
+}
+
+/* ========== Server Status ========== */
+.status-card {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  color: #fff;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 16px rgba(255,107,53,0.25);
+}
+
+.status-card .status-title {
+  font-size: 13px;
+  opacity: 0.85;
+  margin-bottom: 8px;
+}
+
+.status-card .status-value {
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: pulse 2s infinite;
+}
+
+.status-dot.offline {
+  background: var(--accent);
+  animation: none;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.status-card .status-meta {
+  font-size: 12px;
+  opacity: 0.75;
+  margin-top: 8px;
+}
+
+/* ========== Toast ========== */
+.toast-container {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 380px;
+  width: calc(100% - 32px);
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--text-primary);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.toast.success { background: #2E7D32; }
+.toast.error { background: #C62828; }
+.toast.warning { background: #E65100; }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-12px); }
+}
+
+/* ========== Login Overlay ========== */
+.login-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.login-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.login-card {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  padding: 32px 28px;
+  width: calc(100% - 48px);
+  max-width: 340px;
+  box-shadow: var(--shadow-xl);
+  text-align: center;
+}
+
+.login-card .login-logo {
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 28px;
+  box-shadow: 0 4px 16px rgba(255,107,53,0.3);
+}
+
+.login-card h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.login-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+
+.login-card input {
+  width: 100%;
+  height: 46px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0 14px;
+  font-size: 15px;
+  outline: none;
+  margin-bottom: 16px;
+  transition: border-color var(--transition);
+}
+
+.login-card input:focus {
+  border-color: var(--primary);
+}
+
+.login-card .btn {
+  width: 100%;
+}
+
+/* ========== History Items ========== */
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  margin-bottom: 8px;
+  box-shadow: var(--shadow-sm);
+  animation: cardIn 0.35s ease both;
+}
+
+.history-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.history-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--primary);
+}
+
+.history-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-info .history-name {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-info .history-detail {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+/* ========== Section Title ========== */
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-title .section-action {
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* ========== Scrollbar ========== */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* ========== Responsive ========== */
+@media (min-width: 481px) {
+  #app {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Header -->
+  <div class="app-header">
+    <span class="header-icon">&#127813;</span>
+    番茄小说下载器
+  </div>
+
+  <!-- Page Container -->
+  <div class="page-container">
+    <!-- Search Page -->
+    <div class="page active" id="page-search">
+      <div class="search-bar">
+        <span class="search-icon">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        </span>
+        <input type="text" id="searchInput" placeholder="搜索小说名称或作者..." enterkeyhint="search">
+        <button class="search-btn" onclick="doSearch()">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        </button>
+      </div>
+      <div id="searchResults">
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+          </div>
+          <div class="empty-title">搜索小说</div>
+          <div class="empty-desc">输入小说名称或作者名开始搜索</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Library Page -->
+    <div class="page" id="page-library">
+      <div id="libraryContent">
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+          </div>
+          <div class="empty-title">书架为空</div>
+          <div class="empty-desc">下载的小说将显示在这里</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Downloads Page -->
+    <div class="page" id="page-downloads">
+      <div class="section-title">
+        下载任务
+        <span class="section-action" onclick="refreshJobs()">刷新</span>
+      </div>
+      <div id="jobsContent">
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          </div>
+          <div class="empty-title">暂无下载任务</div>
+          <div class="empty-desc">搜索小说并点击下载开始</div>
+        </div>
+      </div>
+      <div class="section-title" style="margin-top:20px">
+        下载历史
+        <span class="section-action" onclick="refreshHistory()">刷新</span>
+      </div>
+      <div id="historyContent">
+        <div class="empty-state" style="padding:30px 20px">
+          <div class="empty-desc">暂无下载历史</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Page -->
+    <div class="page" id="page-settings">
+      <div id="statusCard"></div>
+      <div id="configContent"></div>
+      <div style="margin-top:16px">
+        <button class="btn btn-primary" style="width:100%" onclick="saveConfig()">保存设置</button>
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn btn-secondary" style="width:100%" onclick="loadFullConfig()">加载完整配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active" data-page="search" onclick="switchPage('search')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </span>
+      搜索
+    </div>
+    <div class="nav-item" data-page="library" onclick="switchPage('library')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+      </span>
+      书架
+    </div>
+    <div class="nav-item" data-page="downloads" onclick="switchPage('downloads')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+      </span>
+      下载
+      <span class="nav-badge" id="jobBadge">0</span>
+    </div>
+    <div class="nav-item" data-page="settings" onclick="switchPage('settings')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      </span>
+      设置
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+<div class="modal-panel" id="modalPanel">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <h3>书籍详情</h3>
+    <button class="modal-close" onclick="closeModal()">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="modal-body" id="modalBody"></div>
+</div>
+
+<!-- Login Overlay -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="login-logo">&#127813;</div>
+    <h2>番茄小说下载器</h2>
+    <p>请输入密码以继续访问</p>
+    <input type="password" id="loginPassword" placeholder="请输入密码" enterkeyhint="go">
+    <button class="btn btn-primary" onclick="doLogin()">登 录</button>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ========== Configuration ==========
+const API_BASE = 'http://127.0.0.1:8080';
+let authToken = '';
+let currentPage = 'search';
+let jobRefreshTimer = null;
+let activeJobCount = 0;
+
+// ========== Utility Functions ==========
+async function api(path, options = {}) {
+  const url = API_BASE + path;
+  const headers = { 'Content-Type': 'application/json', ...options.headers };
+  if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+  try {
+    const resp = await fetch(url, { ...options, headers });
+    if (resp.status === 401) {
+      showLogin();
+      throw new Error('未授权，请重新登录');
+    }
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ message: '请求失败: ' + resp.status }));
+      throw new Error(err.message || '请求失败');
+    }
+    return await resp.json();
+  } catch (e) {
+    if (e.message.includes('Failed to fetch') || e.message.includes('NetworkError')) {
+      throw new Error('无法连接到服务器，请确认服务已启动');
+    }
+    throw e;
+  }
+}
+
+function toast(msg, type = '') {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 3100);
+}
+
+function formatCount(n) {
+  if (!n && n !== 0) return '--';
+  if (n >= 10000) return (n / 10000).toFixed(1) + '万';
+  return String(n);
+}
+
+function formatWords(n) {
+  if (!n && n !== 0) return '--';
+  if (n >= 10000) return (n / 10000).toFixed(1) + '万字';
+  return n + '字';
+}
+
+function statusText(s) {
+  const map = { running: '下载中', completed: '已完成', failed: '失败', cancelled: '已取消', pending: '等待中' };
+  return map[s] || s || '未知';
+}
+
+function statusClass(s) {
+  return s || 'pending';
+}
+
+// ========== Page Navigation ==========
+function switchPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.page === page);
+  });
+  // Load page data
+  if (page === 'library') loadLibrary();
+  if (page === 'downloads') { refreshJobs(); refreshHistory(); }
+  if (page === 'settings') { loadStatus(); loadConfig(); }
+}
+
+// ========== Search ==========
+const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+
+async function doSearch() {
+  const q = searchInput.value.trim();
+  if (!q) { toast('请输入搜索关键词', 'warning'); return; }
+  const container = document.getElementById('searchResults');
+  container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+  try {
+    const data = await api('/api/search?q=' + encodeURIComponent(q));
+    const books = Array.isArray(data) ? data : (data.data || data.books || data.results || []);
+    if (!books.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div><div class="empty-title">未找到结果</div><div class="empty-desc">试试其他关键词吧</div></div>`;
+      return;
+    }
+    container.innerHTML = '<div class="book-list">' + books.map((b, i) => renderBookCard(b, i)).join('') + '</div>';
+  } catch (e) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div><div class="empty-title">加载失败</div><div class="empty-desc">${e.message}</div></div>`;
+  }
+}
+
+function renderBookCard(b, idx) {
+  const name = b.book_name || b.name || b.title || '未知书名';
+  const author = b.author || '未知作者';
+  const chapters = b.chapter_count || b.chapters || 0;
+  const words = b.word_count || b.words || 0;
+  const abstract = b.abstract || b.description || b.intro || '';
+  const id = b.book_id || b.id || '';
+  const cover = b.cover || b.cover_url || '';
+  const delay = Math.min(idx * 0.06, 0.5);
+  return `<div class="book-card" style="animation-delay:${delay}s" onclick="openDetail('${id}')">
+    <div class="book-cover">${cover ? `<img src="${cover}" onerror="this.parentElement.innerHTML='&#128214;'" alt="">` : '&#128214;'}</div>
+    <div class="book-info">
+      <div class="book-name">${esc(name)}</div>
+      <div class="book-author">${esc(author)}</div>
+      <div class="book-meta">
+        <span>${formatCount(chapters)} 章</span>
+        <span>${formatWords(words)}</span>
+      </div>
+      ${abstract ? `<div class="book-abstract">${esc(abstract)}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ========== Book Detail ==========
+async function openDetail(bookId) {
+  const body = document.getElementById('modalBody');
+  body.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+  showModal();
+  try {
+    const data = await api('/api/preview/' + encodeURIComponent(bookId));
+    const b = data.book || data.data || data;
+    renderDetail(b, bookId);
+  } catch (e) {
+    body.innerHTML = `<div class="empty-state"><div class="empty-title">加载失败</div><div class="empty-desc">${e.message}</div></div>`;
+  }
+}
+
+function renderDetail(b, bookId) {
+  const body = document.getElementById('modalBody');
+  const name = b.book_name || b.name || b.title || '未知书名';
+  const author = b.author || '未知作者';
+  const chapters = b.chapter_count || b.chapters || 0;
+  const words = b.word_count || b.words || 0;
+  const abstract = b.abstract || b.description || b.intro || '';
+  const cover = b.cover || b.cover_url || '';
+  const chapterList = b.chapter_list || b.chapters || [];
+
+  body.innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-cover">${cover ? `<img src="${cover}" onerror="this.parentElement.innerHTML='&#128214;'" alt="">` : '&#128214;'}</div>
+      <div class="detail-info">
+        <div class="detail-name">${esc(name)}</div>
+        <div class="detail-author">${esc(author)}</div>
+        <div class="detail-stats">
+          <span>${formatCount(chapters)} 章</span>
+          <span>${formatWords(words)}</span>
+        </div>
+      </div>
+    </div>
+    ${abstract ? `<div class="detail-abstract">${esc(abstract)}</div>` : ''}
+    <div class="detail-actions">
+      <button class="btn btn-primary" onclick="startDownload('${bookId}')">
+        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        开始下载
+      </button>
+      <button class="btn btn-secondary" onclick="cleanupPreview('${bookId}')">
+        清理缓存
+      </button>
+    </div>
+    ${chapterList.length ? `
+    <div class="chapter-section">
+      <h4>章节列表 <span>共 ${chapterList.length} 章</span></h4>
+      <div class="chapter-list">
+        ${chapterList.map((ch, i) => {
+          const chName = typeof ch === 'string' ? ch : (ch.title || ch.name || `第${i+1}章`);
+          return `<div class="chapter-item"><span class="ch-index">${i+1}.</span><span>${esc(chName)}</span></div>`;
+        }).join('')}
+      </div>
+    </div>` : ''}
+  `;
+}
+
+async function cleanupPreview(bookId) {
+  try {
+    await api('/api/preview/' + encodeURIComponent(bookId) + '/cleanup');
+    toast('缓存已清理', 'success');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+// ========== Modal ==========
+function showModal() {
+  document.getElementById('modalOverlay').classList.add('show');
+  document.getElementById('modalPanel').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+  document.getElementById('modalPanel').classList.remove('show');
+}
+
+// ========== Download Jobs ==========
+async function startDownload(bookId) {
+  try {
+    await api('/api/jobs', {
+      method: 'POST',
+      body: JSON.stringify({ book_id: bookId })
+    });
+    toast('下载任务已创建', 'success');
+    closeModal();
+    updateJobBadge();
+    startJobPolling();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+async function refreshJobs() {
+  try {
+    const data = await api('/api/jobs');
+    const jobs = Array.isArray(data) ? data : (data.data || data.jobs || []);
+    renderJobs(jobs);
+    const active = jobs.filter(j => j.status === 'running' || j.status === 'pending').length;
+    updateJobBadge(active);
+    if (active > 0) startJobPolling();
+    else stopJobPolling();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+function renderJobs(jobs) {
+  const container = document.getElementById('jobsContent');
+  if (!jobs.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></div><div class="empty-title">暂无下载任务</div><div class="empty-desc">搜索小说并点击下载开始</div></div>`;
+    return;
+  }
+  container.innerHTML = jobs.map((j, i) => {
+    const title = j.book_name || j.name || j.book_id || '未知';
+    const status = j.status || 'pending';
+    const progress = j.progress || 0;
+    const pct = typeof progress === 'string' ? progress : (progress + '%');
+    const current = j.current_chapter || j.current || 0;
+    const total = j.total_chapters || j.total || 0;
+    const jobId = j.id || j.job_id || '';
+    const isRunning = status === 'running' || status === 'pending';
+    return `<div class="job-card" style="animation-delay:${Math.min(i*0.06,0.3)}s">
+      <div class="job-header">
+        <div class="job-title">${esc(title)}</div>
+        <span class="job-status ${statusClass(status)}">${statusText(status)}</span>
+      </div>
+      ${isRunning ? `<div class="job-progress"><div class="progress-bar"><div class="progress-fill" style="width:${pct}"></div></div></div>` : ''}
+      <div class="job-detail">
+        <span>${pct}</span>
+        <span>${current && total ? `章节 ${current}/${total}` : ''}</span>
+      </div>
+      ${isRunning ? `<div class="job-actions">
+        <button class="btn btn-sm btn-secondary" onclick="cancelJob('${jobId}')">取消</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteJob('${jobId}')">删除</button>
+      </div>` : `<div class="job-actions">
+        <button class="btn btn-sm btn-secondary" onclick="deleteJob('${jobId}')">删除</button>
+      </div>`}
+    </div>`;
+  }).join('');
+}
+
+async function cancelJob(id) {
+  try {
+    await api('/api/jobs/' + encodeURIComponent(id) + '/cancel', { method: 'POST' });
+    toast('任务已取消', 'success');
+    refreshJobs();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+async function deleteJob(id) {
+  try {
+    await api('/api/jobs/' + encodeURIComponent(id), { method: 'DELETE' });
+    toast('任务已删除', 'success');
+    refreshJobs();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+function updateJobBadge(count) {
+  if (count !== undefined) activeJobCount = count;
+  const badge = document.getElementById('jobBadge');
+  badge.textContent = activeJobCount;
+  badge.classList.toggle('show', activeJobCount > 0);
+}
+
+function startJobPolling() {
+  if (jobRefreshTimer) return;
+  jobRefreshTimer = setInterval(() => {
+    if (currentPage === 'downloads') refreshJobs();
+    else {
+      // Still check count for badge
+      api('/api/jobs').then(data => {
+        const jobs = Array.isArray(data) ? data : (data.data || data.jobs || []);
+        const active = jobs.filter(j => j.status === 'running' || j.status === 'pending').length;
+        updateJobBadge(active);
+        if (active === 0) stopJobPolling();
+      }).catch(() => {});
+    }
+  }, 3000);
+}
+
+function stopJobPolling() {
+  if (jobRefreshTimer) { clearInterval(jobRefreshTimer); jobRefreshTimer = null; }
+}
+
+// ========== History ==========
+async function refreshHistory() {
+  try {
+    const data = await api('/api/history');
+    const items = Array.isArray(data) ? data : (data.data || data.history || []);
+    renderHistory(items);
+  } catch (e) {
+    document.getElementById('historyContent').innerHTML = `<div class="empty-state" style="padding:30px 20px"><div class="empty-desc">${e.message}</div></div>`;
+  }
+}
+
+function renderHistory(items) {
+  const container = document.getElementById('historyContent');
+  if (!items.length) {
+    container.innerHTML = `<div class="empty-state" style="padding:30px 20px"><div class="empty-desc">暂无下载历史</div></div>`;
+    return;
+  }
+  container.innerHTML = items.map((h, i) => {
+    const name = h.book_name || h.name || h.title || '未知';
+    const detail = h.file_path || h.path || h.format || h.created_at || '';
+    return `<div class="history-item" style="animation-delay:${Math.min(i*0.05,0.3)}s">
+      <div class="history-icon"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></div>
+      <div class="history-info">
+        <div class="history-name">${esc(name)}</div>
+        <div class="history-detail">${esc(detail)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ========== Library ==========
+async function loadLibrary() {
+  const container = document.getElementById('libraryContent');
+  container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+  try {
+    const data = await api('/api/library');
+    const books = Array.isArray(data) ? data : (data.data || data.books || []);
+    if (!books.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div><div class="empty-title">书架为空</div><div class="empty-desc">下载的小说将显示在这里</div></div>`;
+      return;
+    }
+    container.innerHTML = '<div class="book-list">' + books.map((b, i) => renderBookCard(b, i)).join('') + '</div>';
+  } catch (e) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div><div class="empty-title">加载失败</div><div class="empty-desc">${e.message}</div></div>`;
+  }
+}
+
+// ========== Settings ==========
+async function loadStatus() {
+  const container = document.getElementById('statusCard');
+  try {
+    const data = await api('/api/status');
+    const s = data.data || data;
+    container.innerHTML = `<div class="status-card">
+      <div class="status-title">服务器状态</div>
+      <div class="status-value"><span class="status-dot"></span>运行中</div>
+      <div class="status-meta">版本: ${s.version || '--'} | 运行时间: ${s.uptime || '--'}</div>
+    </div>`;
+  } catch (e) {
+    container.innerHTML = `<div class="status-card">
+      <div class="status-title">服务器状态</div>
+      <div class="status-value"><span class="status-dot offline"></span>离线</div>
+      <div class="status-meta">${e.message}</div>
+    </div>`;
+  }
+}
+
+let currentConfig = {};
+
+async function loadConfig() {
+  const container = document.getElementById('configContent');
+  container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+  try {
+    const data = await api('/api/config');
+    currentConfig = data.data || data;
+    renderConfig(currentConfig);
+  } catch (e) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-title">加载配置失败</div><div class="empty-desc">${e.message}</div></div>`;
+  }
+}
+
+async function loadFullConfig() {
+  const container = document.getElementById('configContent');
+  container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+  try {
+    const data = await api('/api/config/full');
+    currentConfig = data.data || data;
+    renderConfig(currentConfig);
+    toast('已加载完整配置', 'success');
+  } catch (e) {
+    toast(e.message, 'error');
+    loadConfig();
+  }
+}
+
+function renderConfig(cfg) {
+  const container = document.getElementById('configContent');
+  if (!cfg || typeof cfg !== 'object') {
+    container.innerHTML = '<div class="empty-state"><div class="empty-desc">无配置项</div></div>';
+    return;
+  }
+  let html = '';
+  const entries = Object.entries(cfg);
+  if (!entries.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-desc">无配置项</div></div>';
+    return;
+  }
+  html += '<div class="settings-group">';
+  entries.forEach(([key, val]) => {
+    const label = key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    if (typeof val === 'boolean') {
+      html += `<div class="setting-item">
+        <div><div class="setting-label">${esc(label)}</div></div>
+        <div class="toggle ${val ? 'on' : ''}" onclick="toggleConfig(this, '${key}')"></div>
+      </div>`;
+    } else if (typeof val === 'number') {
+      html += `<div class="setting-item">
+        <div><div class="setting-label">${esc(label)}</div></div>
+        <input class="setting-input" type="number" value="${val}" data-key="${key}" onchange="updateConfigValue('${key}', this.value)">
+      </div>`;
+    } else {
+      const isPassword = key.toLowerCase().includes('password') || key.toLowerCase().includes('secret') || key.toLowerCase().includes('token');
+      html += `<div class="setting-item">
+        <div><div class="setting-label">${esc(label)}</div></div>
+        <input class="setting-input" type="${isPassword ? 'password' : 'text'}" value="${esc(String(val))}" data-key="${key}" onchange="updateConfigValue('${key}', this.value)">
+      </div>`;
+    }
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function toggleConfig(el, key) {
+  el.classList.toggle('on');
+  currentConfig[key] = el.classList.contains('on');
+}
+
+function updateConfigValue(key, val) {
+  if (typeof currentConfig[key] === 'number') currentConfig[key] = Number(val);
+  else currentConfig[key] = val;
+}
+
+async function saveConfig() {
+  try {
+    await api('/api/config', {
+      method: 'POST',
+      body: JSON.stringify(currentConfig)
+    });
+    toast('设置已保存', 'success');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+// ========== Login ==========
+function showLogin() {
+  document.getElementById('loginOverlay').classList.add('show');
+  authToken = '';
+}
+
+function hideLogin() {
+  document.getElementById('loginOverlay').classList.remove('show');
+}
+
+async function doLogin() {
+  const pw = document.getElementById('loginPassword').value;
+  if (!pw) { toast('请输入密码', 'warning'); return; }
+  try {
+    const data = await api('/api/login', {
+      method: 'POST',
+      body: JSON.stringify({ password: pw })
+    });
+    authToken = data.token || data.data?.token || '';
+    hideLogin();
+    toast('登录成功', 'success');
+    // Reload current page data
+    switchPage(currentPage);
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+document.getElementById('loginPassword').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+// ========== Initialization ==========
+(async function init() {
+  try {
+    await api('/api/status');
+    // Server is accessible, check if auth needed
+  } catch (e) {
+    if (e.message.includes('未授权') || e.message.includes('401')) {
+      showLogin();
+    }
+  }
+  // Start job polling check
+  refreshJobs();
+})();
+</script>
+</body>
+</html>
