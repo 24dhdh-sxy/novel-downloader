@@ -1429,13 +1429,27 @@ async function doSearch() {
   container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
   try {
     const data = await api('/api/search?q=' + encodeURIComponent(q));
-    const books = Array.isArray(data) ? data : (data.data || data.books || data.results || []);
+    console.log('[搜索] 原始返回:', JSON.stringify(data).substring(0, 500));
+    // 兼容多种返回格式
+    let books = [];
+    if (Array.isArray(data)) {
+      books = data;
+    } else if (data && typeof data === 'object') {
+      // 尝试各种可能的字段名
+      books = data.data || data.books || data.results || data.list || data.items || [];
+      if (!Array.isArray(books)) books = [];
+    }
+    console.log('[搜索] 解析到书籍数:', books.length);
+    if (books.length > 0) {
+      console.log('[搜索] 第一本书字段:', Object.keys(books[0]).join(', '));
+    }
     if (!books.length) {
       container.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div><div class="empty-title">未找到结果</div><div class="empty-desc">试试其他关键词吧</div></div>`;
       return;
     }
     container.innerHTML = '<div class="book-list">' + books.map((b, i) => renderBookCard(b, i)).join('') + '</div>';
   } catch (e) {
+    console.error('[搜索] 错误:', e);
     container.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div><div class="empty-title">加载失败</div><div class="empty-desc">${e.message}</div></div>`;
   }
 }
@@ -1761,6 +1775,37 @@ function renderConfig(cfg) {
     container.innerHTML = '<div class="empty-state"><div class="empty-desc">无配置项</div></div>';
     return;
   }
+  // 配置项中文映射
+  const labelMap = {
+    novel_format: '小说格式',
+    jpeg_quality: '图片质量',
+    first_line_indent_em: '首行缩进',
+    max_workers: '最大并发数',
+    request_timeout: '请求超时(秒)',
+    min_wait_time: '最小等待(毫秒)',
+    max_wait_time: '最大等待(毫秒)',
+    min_connect_timeout: '最小连接超时(秒)',
+    media_download_workers: '媒体下载线程',
+    segment_comments_top_n: '评论段落数',
+    segment_comments_workers: '评论下载线程',
+    preferred_book_name_field: '书名字段',
+    auto_clear_dump: '自动清理缓存',
+    audiobook_format: '有声书格式',
+    audiobook_concurrency: '有声书并发数',
+    password: '访问密码',
+    web_access: '网络访问',
+    bind_addr: '绑定地址',
+    self_update: '自动更新',
+    self_update_yes: '确认更新',
+    group_done: '分组完成',
+    group_total: '分组总数',
+    saved_chapters: '已保存章节',
+    chapter_total: '章节总数',
+    save_phase: '保存阶段',
+    comment_fetch: '评论获取',
+    comment_total: '评论总数',
+    comment_saved: '已保存评论',
+  };
   let html = '';
   const entries = Object.entries(cfg);
   if (!entries.length) {
@@ -1769,7 +1814,9 @@ function renderConfig(cfg) {
   }
   html += '<div class="settings-group">';
   entries.forEach(([key, val]) => {
-    const label = key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const label = labelMap[key] || key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    // 跳过内部状态字段
+    if (['group_done','group_total','saved_chapters','chapter_total','save_phase','comment_fetch','comment_total','comment_saved'].includes(key)) return;
     if (typeof val === 'boolean') {
       html += `<div class="setting-item">
         <div><div class="setting-label">${esc(label)}</div></div>
