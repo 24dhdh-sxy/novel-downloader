@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,6 +19,8 @@ import android.webkit.WebViewClient;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -53,6 +56,7 @@ public class MainActivity extends AppCompatActivity {
 
         setupWebView();
         registerReadyReceiver();
+        requestNotificationsPermission();
         startBinaryService();
 
         // 先加载本地 UI，UI 内部会自行轮询 API
@@ -60,6 +64,17 @@ public class MainActivity extends AppCompatActivity {
             showLoading(false);
             webView.loadUrl("file:///android_asset/index.html");
         }, 500);
+    }
+    
+    private void requestNotificationsPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) 
+                != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, 
+                    new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 
+                    1001);
+            }
+        }
     }
 
     private void setupWebView() {
@@ -84,18 +99,48 @@ public class MainActivity extends AppCompatActivity {
         webView.setDownloadListener(new DownloadListener() {
             @Override
             public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {
-                // 使用系统下载管理器处理文件下载
-                android.app.DownloadManager.Request request = new android.app.DownloadManager.Request(android.net.Uri.parse(url));
-                request.setMimeType(mimeType);
-                request.addRequestHeader("User-Agent", userAgent);
-                request.setDescription("正在下载文件...");
-                request.setTitle(android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType));
-                request.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                request.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, "番茄小说/" + android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType));
-                request.setAllowedNetworkTypes(android.app.DownloadManager.Request.NETWORK_WIFI | android.app.DownloadManager.Request.NETWORK_MOBILE);
-                android.app.DownloadManager dm = (android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-                if (dm != null) {
-                    dm.enqueue(request);
+                try {
+                    // 使用系统下载管理器处理文件下载
+                    android.app.DownloadManager.Request request = new android.app.DownloadManager.Request(android.net.Uri.parse(url));
+                    request.setMimeType(mimeType);
+                    request.addRequestHeader("User-Agent", userAgent);
+                    request.setDescription("正在下载文件...");
+                    
+                    String fileName = android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType);
+                    request.setTitle(fileName);
+                    request.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    
+                    // 根据Android版本选择最佳存储策略
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        // Android 10+: 使用应用专属外部存储目录
+                        java.io.File downloadDir = new java.io.File(getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS), "番茄小说");
+                        if (!downloadDir.exists()) {
+                            downloadDir.mkdirs();
+                        }
+                        request.setDestinationUri(android.net.Uri.fromFile(new java.io.File(downloadDir, fileName)));
+                    } else {
+                        // Android 9及以下：使用公共下载目录
+                        request.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, "番茄小说/" + fileName);
+                    }
+                    
+                    request.setAllowedNetworkTypes(android.app.DownloadManager.Request.NETWORK_WIFI | android.app.DownloadManager.Request.NETWORK_MOBILE);
+                    
+                    android.app.DownloadManager dm = (android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                    if (dm != null) {
+                        long downloadId = dm.enqueue(request);
+                        Log.d(TAG, "Download started with ID: " + downloadId);
+                        
+                        // 显示Toast提示用户
+                        android.widget.Toast.makeText(MainActivity.this, 
+                            "开始下载: " + fileName, 
+                            android.widget.Toast.LENGTH_SHORT).show();
+                    } else {
+                        Log.e(TAG, "DownloadManager not available");
+                        showErrorToast("下载服务不可用");
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Download failed", e);
+                    showErrorToast("下载失败: " + e.getMessage());
                 }
             }
         });
@@ -172,6 +217,10 @@ public class MainActivity extends AppCompatActivity {
             progressBar.setVisibility(View.GONE);
             webView.setVisibility(View.VISIBLE);
         }
+    }
+    
+    private void showErrorToast(String message) {
+        android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show();
     }
 
     @Override
