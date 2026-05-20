@@ -31,8 +31,8 @@ jobs:
       uses: gradle/gradle-build-action@v3
     
     - name: Build APK
-      working-directory: .
-      run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+      working-directory: android
+      run: gradle :app:assembleDebug --no-daemon --stacktrace
     
     - name: Upload APK
       uses: actions/upload-artifact@v4
