@@ -22,17 +22,17 @@ jobs:
     - name: Setup Android SDK
       uses: android-actions/setup-android@v3
     
-    - name: Install Android SDK 33
+    - name: Install Android SDK 34
       run: |
-        sdkmanager "platforms;android-33"
-        sdkmanager "build-tools;33.0.0"
+        sdkmanager "platforms;android-34"
+        sdkmanager "build-tools;34.0.0"
     
-    - name: Grant execute permission for gradlew
-      run: chmod +x ./android/gradlew
+    - name: Setup Gradle
+      uses: gradle/gradle-build-action@v3
     
     - name: Build APK
-      working-directory: android
-      run: ./gradlew assembleDebug --no-daemon --stacktrace
+      working-directory: .
+      run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
     
     - name: Upload APK
       uses: actions/upload-artifact@v4

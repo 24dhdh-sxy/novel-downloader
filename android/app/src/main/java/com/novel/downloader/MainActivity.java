@@ -22,7 +22,7 @@ import androidx.appcompat.app.AppCompatActivity;
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "MainActivity";
-    private static final String API_BASE = "http://127.0.0.1:8080";
+    private static final String API_BASE = "http://127.0.0.1:18423";
 
     private WebView webView;
     private ProgressBar progressBar;

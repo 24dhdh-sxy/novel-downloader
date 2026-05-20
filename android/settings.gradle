@@ -1,1 +1,1 @@
-include ':app'
+// This file is moved to root level. See ../settings.gradle
